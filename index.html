@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareGuide CHW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1D9E75;
+  --green-light: #E1F5EE;
+  --green-dark: #085041;
+  --amber: #EF9F27;
+  --amber-light: #FAEEDA;
+  --red: #E24B4A;
+  --red-light: #FCEBEB;
+  --blue: #378ADD;
+  --blue-light: #E6F1FB;
+  --purple: #7F77DD;
+  --purple-light: #EEEDFE;
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE9;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.07);
+  --text: #1a1917;
+  --text2: #5a5855;
+  --text3: #9a9895;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.app-shell { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: 220px;
+  background: var(--green-dark);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo h1 { color: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+.sidebar-logo p { color: rgba(255,255,255,0.55); font-size: 11px; margin-top: 2px; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.35);
+  padding: 10px 18px 4px;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: #9FE1CB; }
+.nav-item .nav-icon { width: 16px; text-align: center; font-size: 14px; }
+
+.sidebar-footer {
+  padding: 12px 18px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.7);
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+}
+.offline-dot { width: 6px; height: 6px; border-radius: 50%; background: #9FE1CB; }
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border2);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.page-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.page-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+.content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+/* ── Screens ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── Patient bar ── */
+.patient-header {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.patient-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 14px; flex-shrink: 0;
+}
+.patient-info { flex: 1; }
+.patient-name { font-size: 15px; font-weight: 600; }
+.patient-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.patient-actions { display: flex; gap: 6px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+/* ── Module cards ── */
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow);
+}
+.module-card:hover { border-color: var(--green); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.module-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 10px; }
+.module-label { font-size: 14px; font-weight: 600; }
+.module-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); transition: all 0.12s; font-family: inherit;
+}
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-primary:hover { background: #18876200; background: #159a6e; }
+.btn-danger { background: var(--red-light); color: var(--red); border-color: rgba(226,75,74,0.2); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-full { width: 100%; justify-content: center; padding: 11px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Tags / Badges ── */
+.tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.tag-green { background: var(--green-light); color: var(--green-dark); }
+.tag-amber { background: var(--amber-light); color: #7a4a00; }
+.tag-red { background: var(--red-light); color: #7a1f1f; }
+.tag-blue { background: var(--blue-light); color: #0c3d6b; }
+.tag-purple { background: var(--purple-light); color: #3a348a; }
+.tag-gray { background: var(--surface2); color: var(--text2); }
+
+/* ── Alerts ── */
+.alert { border-radius: var(--radius-sm); padding: 11px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.alert-red { background: var(--red-light); border: 1px solid rgba(226,75,74,0.25); }
+.alert-amber { background: var(--amber-light); border: 1px solid rgba(239,159,39,0.3); }
+.alert-green { background: var(--green-light); border: 1px solid rgba(29,158,117,0.25); }
+.alert-blue { background: var(--blue-light); border: 1px solid rgba(55,138,221,0.25); }
+.alert-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.ai-red { background: var(--red); color: #fff; }
+.ai-amber { background: var(--amber); color: #fff; }
+.ai-green { background: var(--green); color: #fff; }
+.ai-blue { background: var(--blue); color: #fff; }
+.alert-body .alert-title { font-size: 13px; font-weight: 600; }
+.alert-body .alert-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.12s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--green);
+}
+.form-textarea { resize: vertical; min-height: 80px; }
+
+/* ── Assessment steps ── */
+.step-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-title { font-size: 14px; font-weight: 600; }
+.step-instruction { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+
+.scale-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.scale-btn {
+  flex: 1; min-width: 28px; height: 36px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface2); font-size: 13px; font-weight: 600;
+  cursor: pointer; color: var(--text); transition: all 0.12s;
+  font-family: inherit;
+}
+.scale-btn:hover { border-color: var(--green); }
+.sel-green { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+.sel-amber { background: var(--amber-light); border-color: var(--amber); color: #7a4a00; }
+.sel-red { background: var(--red-light); border-color: var(--red); color: #7a1f1f; }
+
+.option-list { display: flex; flex-direction: column; gap: 6px; }
+.option-btn {
+  width: 100%; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface2); font-size: 13px;
+  cursor: pointer; font-family: inherit; color: var(--text);
+  transition: all 0.12s;
+}
+.option-btn:hover { border-color: var(--green); background: var(--green-light); }
+.option-btn.selected { border-color: var(--green); background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip {
+  padding: 5px 11px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface2);
+  font-size: 12px; cursor: pointer; color: var(--text2);
+  transition: all 0.12s;
+}
+.chip:hover { border-color: var(--green); }
+.chip.selected { background: var(--green-light); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+
+/* ── Summary / checklist ── */
+.summary-table { width: 100%; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border2); }
+.summary-row:last-child { border-bottom: none; }
+.summary-key { font-size: 12px; color: var(--text3); }
+.summary-val { font-size: 12px; font-weight: 500; }
+
+.action-list { display: flex; flex-direction: column; gap: 6px; }
+.action-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  background: var(--surface2); border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+}
+.action-check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1.5px solid var(--border);
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+  transition: all 0.12s; font-size: 11px; font-weight: 700;
+}
+.action-check.checked { background: var(--green); border-color: var(--green); color: #fff; }
+.action-text { flex: 1; font-size: 13px; }
+.action-text.done { color: var(--text3); text-decoration: line-through; }
+.priority-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; }
+.pb-now { background: var(--red-light); color: #7a1f1f; }
+.pb-watch { background: var(--amber-light); color: #7a4a00; }
+.pb-routine { background: var(--green-light); color: var(--green-dark); }
+
+.escalate-box {
+  background: var(--red-light); border: 1.5px solid rgba(226,75,74,0.4);
+  border-radius: var(--radius); padding: 14px;
+}
+.escalate-title { font-size: 14px; font-weight: 700; color: #7a1f1f; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.escalate-badge { background: var(--red); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+.escalate-body { font-size: 13px; color: #5a1f1f; line-height: 1.5; }
+
+/* ── Progress bar ── */
+.progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.progress-bar { flex: 1; height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+.progress-label { font-size: 11px; color: var(--text3); min-width: 36px; text-align: right; font-family: 'DM Mono', monospace; }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 100; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 24px; width: 480px; max-width: calc(100vw - 32px);
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Log entries ── */
+.log-entry {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.log-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); min-width: 80px; }
+.log-body { flex: 1; }
+.log-module { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+.log-detail { font-size: 12px; color: var(--text2); line-height: 1.4; }
+
+/* ── Knowledge library ── */
+.know-category {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); cursor: pointer;
+  transition: all 0.15s; box-shadow: var(--shadow);
+}
+.know-category:hover { border-color: var(--green); }
+.know-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.know-label { font-size: 14px; font-weight: 600; }
+.know-count { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.know-article {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); overflow: hidden;
+  margin-bottom: 10px;
+}
+.know-article-header {
+  padding: 12px 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.12s;
+}
+.know-article-header:hover { background: var(--surface2); }
+.know-article-title { font-size: 13px; font-weight: 600; }
+.know-article-body { padding: 0 14px; max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s; }
+.know-article-body.open { max-height: 1000px; padding: 0 14px 14px; }
+.know-step { display: flex; gap: 10px; margin-bottom: 10px; }
+.know-step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.know-step-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.warn-box { background: var(--amber-light); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; color: #7a4a00; margin-top: 8px; border: 1px solid rgba(239,159,39,0.3); }
+.tip-box { background: var(--blue-light); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; color: #0c3d6b; margin-top: 8px; border: 1px solid rgba(55,138,221,0.2); }
+
+/* ── AI chat ── */
+.ai-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ai-header { padding: 12px 14px; border-bottom: 1px solid var(--border2); display: flex; align-items: center; gap: 8px; }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.ai-title { font-size: 13px; font-weight: 600; }
+.ai-messages { padding: 12px; height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.ai-msg { font-size: 13px; line-height: 1.5; padding: 9px 12px; border-radius: var(--radius-sm); max-width: 92%; }
+.ai-msg-user { background: var(--green); color: #fff; align-self: flex-end; }
+.ai-msg-bot { background: var(--surface2); color: var(--text); align-self: flex-start; }
+.ai-msg-thinking { color: var(--text3); font-style: italic; font-size: 12px; align-self: flex-start; }
+.ai-input-row { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border2); }
+.ai-input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; }
+.ai-input:focus { outline: none; border-color: var(--green); }
+
+/* ── Stats ── */
+.stat-card {
+  background: var(--surface2); border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.stat-label { font-size: 11px; color: var(--text3); font-weight: 600; margin-bottom: 4px; }
+.stat-value { font-size: 24px; font-weight: 600; color: var(--text); }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border2); margin: 12px 0; }
+
+/* ── Patient list ── */
+.patient-list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; background: var(--surface);
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.12s;
+}
+.patient-list-item:hover { border-color: var(--green); }
+.patient-list-item.active-patient { border-color: var(--green); background: var(--green-light); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: #1a1917; color: #fff;
+  padding: 10px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; z-index: 999;
+  transform: translateY(60px); opacity: 0;
+  transition: all 0.25s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo p, .nav-section-label, .nav-item span:not(.nav-icon) { display: none; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .content { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>CareGuide</h1>
+      <p>CHW Decision System</p>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Clinical</div>
+      <div class="nav-item active" onclick="showScreen('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">⌂</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('assess')" id="nav-assess">
+        <span class="nav-icon">◎</span><span>Assess</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('log')" id="nav-log">
+        <span class="nav-icon">≡</span><span>Visit Log</span>
+      </div>
+      <div class="nav-section-label" style="margin-top:8px">Reference</div>
+      <div class="nav-item" onclick="showScreen('knowledge')" id="nav-knowledge">
+        <span class="nav-icon">✦</span><span>Knowledge</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('ai')" id="nav-ai">
+        <span class="nav-icon">✧</span><span>AI Guide</span>
+      </div>
+      <div class="nav-section-label" style="margin-top:8px">Settings</div>
+      <div class="nav-item" onclick="showScreen('patients')" id="nav-patients">
+        <span class="nav-icon">◉</span><span>Patients</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="offline-pill"><div class="offline-dot"></div>offline ready</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="page-title" id="page-title">Dashboard</div>
+          <div class="page-sub" id="page-sub">Today's overview</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="tag tag-green" id="today-date"></span>
+        <button class="btn btn-sm" onclick="openNewPatientModal()">+ New Patient</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="screen active" id="screen-dashboard">
+        <!-- Patient header -->
+        <div id="dash-patient-header"></div>
+
+        <!-- Stats row -->
+        <div class="grid-4" style="margin-bottom:16px" id="dash-stats"></div>
+
+        <!-- Alerts -->
+        <div id="dash-alerts" style="margin-bottom:16px"></div>
+
+        <!-- Quick assess -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">◎ Quick assess</div>
+          <div class="grid-4" id="dash-modules"></div>
+        </div>
+
+        <!-- Recent visits -->
+        <div class="card">
+          <div class="card-title">≡ Recent visits</div>
+          <div id="dash-recent-log" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- ══ ASSESS ══ -->
+      <div class="screen" id="screen-assess">
+        <div id="assess-patient-header"></div>
+        <div id="assess-content"></div>
+      </div>
+
+      <!-- ══ LOG ══ -->
+      <div class="screen" id="screen-log">
+        <div id="log-patient-header"></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="card-title" style="margin-bottom:0">≡ Visit history</div>
+            <button class="btn btn-sm btn-danger" onclick="clearLog()">Clear log</button>
+          </div>
+          <div id="log-entries" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- ══ KNOWLEDGE ══ -->
+      <div class="screen" id="screen-knowledge">
+        <div id="know-home" style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:4px">Select a topic to learn clinical protocols and care techniques.</div>
+        </div>
+        <div id="know-detail" style="display:none"></div>
+      </div>
+
+      <!-- ══ AI GUIDE ══ -->
+      <div class="screen" id="screen-ai">
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-title">✧ AI Clinical Guide</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Ask about protocols, drug dosing, escalation decisions, or patient management. Powered by Claude.</p>
+          <div class="chips" id="ai-quick-chips"></div>
+        </div>
+        <div class="ai-panel">
+          <div class="ai-header"><div class="ai-dot"></div><div class="ai-title">Clinical guidance assistant</div></div>
+          <div class="ai-messages" id="ai-messages"></div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input" placeholder="Ask a clinical question..." onkeydown="if(event.key==='Enter') sendAI()">
+            <button class="btn btn-primary btn-sm" onclick="sendAI()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PATIENTS ══ -->
+      <div class="screen" id="screen-patients">
+        <div class="card" style="margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="card-title" style="margin-bottom:0">◉ Patient roster</div>
+            <button class="btn btn-primary btn-sm" onclick="openNewPatientModal()">+ Add patient</button>
+          </div>
+          <div id="patient-roster" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- New/Edit Patient Modal -->
+<div class="modal-overlay" id="patient-modal">
+  <div class="modal">
+    <div class="modal-title" id="patient-modal-title">Add patient</div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Full name *</label>
+        <input class="form-input" id="pt-name" placeholder="e.g. Maria Kwame">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Age *</label>
+        <input class="form-input" id="pt-age" type="number" placeholder="67">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Diagnosis</label>
+        <input class="form-input" id="pt-dx" placeholder="e.g. Breast Ca, COPD">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Care type</label>
+        <select class="form-select" id="pt-care">
+          <option value="palliative">Palliative</option>
+          <option value="rehabilitative">Rehabilitative</option>
+          <option value="both">Both</option>
+          <option value="general">General</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Address / location</label>
+      <input class="form-input" id="pt-address" placeholder="Village, zone, or address">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Caregiver name & contact</label>
+      <input class="form-input" id="pt-carer" placeholder="Name and phone number">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="pt-notes" placeholder="Allergies, special instructions, advance care plan..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('patient-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePatient()">Save patient</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATABASE (localStorage)
+// ═══════════════════════════════════════════════════
+const DB = {
+  getPatients() { return JSON.parse(localStorage.getItem('cg_patients') || '[]'); },
+  savePatients(p) { localStorage.setItem('cg_patients', JSON.stringify(p)); },
+  getActiveId() { return localStorage.getItem('cg_active_patient') || null; },
+  setActiveId(id) { localStorage.setItem('cg_active_patient', id); },
+  getLogs() { return JSON.parse(localStorage.getItem('cg_logs') || '[]'); },
+  saveLogs(l) { localStorage.setItem('cg_logs', JSON.stringify(l)); },
+  addLog(entry) {
+    const logs = this.getLogs();
+    logs.unshift({ ...entry, id: Date.now(), ts: new Date().toISOString() });
+    this.saveLogs(logs);
+  },
+  getActivePatient() {
+    const id = this.getActiveId();
+    return this.getPatients().find(p => p.id == id) || null;
+  }
+};
+
+// Seed demo patient if empty
+if (!DB.getPatients().length) {
+  const demo = { id: Date.now(), name: 'Maria Kwame', age: 67, dx: 'Breast Ca (Dx 2023)', care: 'palliative', address: 'Zone 4, Block C', carer: 'Samuel Kwame · +233 24 000 0000', notes: 'Allergic to penicillin. DNR in place. Prefers Twi language.', visitCount: 4 };
+  DB.savePatients([demo]);
+  DB.setActiveId(demo.id);
+  DB.addLog({ patientId: demo.id, module: 'Pain', severity: 'high', summary: 'NRS 7/10, possible neuropathic character', actions: ['Escalate to clinician', 'Record score'] });
+  DB.addLog({ patientId: demo.id, module: 'Wound', severity: 'moderate', summary: 'Stage II pressure ulcer, left heel', actions: ['Apply hydrocolloid dressing', 'Reposition every 2h'] });
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const screens = { dashboard: 'Dashboard', assess: 'Assess', log: 'Visit Log', knowledge: 'Knowledge Library', ai: 'AI Guide', patients: 'Patients' };
+const subs = { dashboard: "Today's overview", assess: 'Protocol-guided assessment', log: 'All visits for active patient', knowledge: 'Clinical protocols & care guides', ai: 'Ask clinical questions', patients: 'Manage patient roster' };
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  document.getElementById('page-title').textContent = screens[name];
+  document.getElementById('page-sub').textContent = subs[name];
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'assess') renderAssessHome();
+  if (name === 'log') renderLog();
+  if (name === 'knowledge') renderKnowledgeHome();
+  if (name === 'ai') renderAI();
+  if (name === 'patients') renderPatients();
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDashboard() {
+  const pt = DB.getActivePatient();
+  const logs = DB.getLogs().filter(l => pt && l.patientId == pt.id);
+
+  // Patient header
+  document.getElementById('dash-patient-header').innerHTML = pt ? patientHeaderHTML(pt) : noPatientHTML();
+
+  // Stats
+  const highCount = logs.filter(l => l.severity === 'high').length;
+  const visitDays = [...new Set(logs.map(l => l.ts.slice(0, 10)))].length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">TOTAL VISITS</div><div class="stat-value">${logs.length}</div><div class="stat-sub">assessments logged</div></div>
+    <div class="stat-card"><div class="stat-label">VISIT DAYS</div><div class="stat-value">${visitDays}</div><div class="stat-sub">days with contact</div></div>
+    <div class="stat-card"><div class="stat-label">HIGH SEVERITY</div><div class="stat-value">${highCount}</div><div class="stat-sub">escalations logged</div></div>
+    <div class="stat-card"><div class="stat-label">PATIENTS</div><div class="stat-value">${DB.getPatients().length}</div><div class="stat-sub">on your roster</div></div>
+  `;
+
+  // Alerts
+  const lastHigh = logs.find(l => l.severity === 'high');
+  let alertsHTML = '';
+  if (lastHigh) {
+    alertsHTML += `<div class="alert alert-red" style="margin-bottom:8px"><div class="alert-icon ai-red">!</div><div class="alert-body"><div class="alert-title">Unresolved high-severity flag</div><div class="alert-sub">${lastHigh.module}: ${lastHigh.summary} — ${fmtDate(lastHigh.ts)}</div></div></div>`;
+  }
+  const lastMod = logs.find(l => l.severity === 'moderate');
+  if (lastMod) {
+    alertsHTML += `<div class="alert alert-amber" style="margin-bottom:8px"><div class="alert-icon ai-amber">!</div><div class="alert-body"><div class="alert-title">Monitor</div><div class="alert-sub">${lastMod.module}: ${lastMod.summary}</div></div></div>`;
+  }
+  if (!alertsHTML) alertsHTML = `<div class="alert alert-green"><div class="alert-icon ai-green">✓</div><div class="alert-body"><div class="alert-title">No active alerts</div><div class="alert-sub">All recent assessments within safe range.</div></div></div>`;
+  document.getElementById('dash-alerts').innerHTML = alertsHTML;
+
+  // Modules
+  const mods = [
+    { id: 'pain', label: 'Pain', sub: 'NRS + drug guide', icon: '◉', color: '#FAECE7', tc: '#D85A30' },
+    { id: 'wound', label: 'Wound', sub: 'Staging + protocol', icon: '+', color: '#E6F1FB', tc: '#185FA5' },
+    { id: 'breath', label: 'Breathlessness', sub: 'mMRC + relief', icon: '~', color: '#EAF3DE', tc: '#3B6D11' },
+    { id: 'function', label: 'Function', sub: 'KPS + ADL', icon: '⊞', color: '#EEEDFE', tc: '#534AB7' },
+  ];
+  document.getElementById('dash-modules').innerHTML = mods.map(m =>
+    `<div class="module-card" onclick="startAssessModule('${m.id}')">
+      <div class="module-icon" style="background:${m.color};color:${m.tc}">${m.icon}</div>
+      <div class="module-label">${m.label}</div><div class="module-sub">${m.sub}</div>
+    </div>`
+  ).join('');
+
+  // Recent log
+  const recent = logs.slice(0, 4);
+  document.getElementById('dash-recent-log').innerHTML = recent.length
+    ? recent.map(logEntryHTML).join('')
+    : `<div style="font-size:13px;color:var(--text3);padding:8px 0">No visits recorded yet for this patient.</div>`;
+}
+
+function patientHeaderHTML(pt) {
+  const initials = pt.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  return `<div class="patient-header">
+    <div class="patient-avatar">${initials}</div>
+    <div class="patient-info">
+      <div class="patient-name">${pt.name}</div>
+      <div class="patient-meta">${pt.age} yrs · ${pt.dx || 'No diagnosis'} · <span class="tag tag-${pt.care === 'palliative' ? 'red' : pt.care === 'rehabilitative' ? 'blue' : 'gray'}">${pt.care}</span></div>
+    </div>
+    <div class="patient-actions">
+      <button class="btn btn-sm" onclick="openEditPatientModal()">Edit</button>
+      <button class="btn btn-sm" onclick="showScreen('patients')">Switch</button>
+    </div>
+  </div>`;
+}
+
+function noPatientHTML() {
+  return `<div class="alert alert-amber" style="margin-bottom:16px"><div class="alert-icon ai-amber">!</div><div class="alert-body"><div class="alert-title">No patient selected</div><div class="alert-sub"><span style="cursor:pointer;text-decoration:underline" onclick="showScreen('patients')">Add or select a patient</span> to begin assessments.</div></div></div>`;
+}
+
+function logEntryHTML(l) {
+  const sevColor = l.severity === 'high' ? 'tag-red' : l.severity === 'moderate' ? 'tag-amber' : 'tag-green';
+  return `<div class="log-entry">
+    <div class="log-date">${fmtDate(l.ts)}</div>
+    <div class="log-body">
+      <div class="log-module"><span class="tag ${sevColor}">${l.module}</span></div>
+      <div class="log-detail">${l.summary}</div>
+      ${l.actions && l.actions.length ? `<div style="font-size:11px;color:var(--text3);margin-top:3px">Actions: ${l.actions.join(' · ')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+// ═══════════════════════════════════════════════════
+// ASSESS HOME
+// ═══════════════════════════════════════════════════
+function renderAssessHome() {
+  const pt = DB.getActivePatient();
+  document.getElementById('assess-patient-header').innerHTML = pt ? patientHeaderHTML(pt) : noPatientHTML();
+  document.getElementById('assess-content').innerHTML = `
+    <div class="card">
+      <div class="card-title">◎ Select assessment module</div>
+      <div class="grid-2" style="gap:10px">
+        ${[
+          { id: 'pain', label: 'Pain Assessment', sub: 'Numeric Rating Scale · WHO analgesic ladder · Escalation triggers', icon: '◉', color: '#FAECE7', tc: '#D85A30' },
+          { id: 'wound', label: 'Wound Care', sub: 'NPUAP staging · Dressing protocol · Infection checklist', icon: '+', color: '#E6F1FB', tc: '#185FA5' },
+          { id: 'breath', label: 'Breathlessness', sub: 'mMRC grading · Red flag screen · Comfort measures', icon: '~', color: '#EAF3DE', tc: '#3B6D11' },
+          { id: 'function', label: 'Functional Status', sub: 'Karnofsky scale · ADL assessment · Goals of care', icon: '⊞', color: '#EEEDFE', tc: '#534AB7' },
+        ].map(m => `<div class="module-card" style="display:flex;align-items:flex-start;gap:12px;padding:14px" onclick="startAssessModule('${m.id}')">
+          <div class="module-icon" style="background:${m.color};color:${m.tc};flex-shrink:0">${m.icon}</div>
+          <div><div class="module-label">${m.label}</div><div class="module-sub" style="margin-top:4px">${m.sub}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ASSESSMENT MODULES
+// ═══════════════════════════════════════════════════
+let assessState = {};
+
+function startAssessModule(mod) {
+  showScreen('assess');
+  assessState = { module: mod, step: 1 };
+  renderAssessModule();
+}
+
+function renderAssessModule() {
+  const pt = DB.getActivePatient();
+  document.getElementById('assess-patient-header').innerHTML = pt ? patientHeaderHTML(pt) : noPatientHTML();
+  const fns = { pain: renderPainModule, wound: renderWoundModule, breath: renderBreathModule, function: renderFunctionModule };
+  fns[assessState.module]();
+}
+
+// ──── PAIN ────
+function renderPainModule() {
+  const s = assessState.step;
+  const total = 5;
+  const pct = Math.round(s / total * 100);
+  let html = `<div class="card"><div class="progress-wrap"><button class="btn btn-sm" onclick="renderAssessHome()">← Back</button><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="progress-label">${s}/${total}</div></div><div class="divider">`;
+
+  if (s === 1) {
+    html += `<div class="step-header"><div class="step-num">1</div><div class="step-title">Current pain score (NRS 0–10)</div></div>
+    <div class="step-instruction">Ask: <em>"On a scale of 0 to 10, how bad is your pain right now?"</em><br>Hold up fingers or show a visual scale if the patient has difficulty speaking.</div>
+    <div class="scale-row" id="pain-nrs-btns"></div>`;
+  } else if (s === 2) {
+    html += `<div class="step-header"><div class="step-num">2</div><div class="step-title">Pain character</div></div>
+    <div class="step-instruction">Which words describe the pain? Select all that apply.</div>
+    <div class="chips">
+      <span class="chip" onclick="toggleChip(this,'burning')">Burning / hot</span>
+      <span class="chip" onclick="toggleChip(this,'stabbing')">Stabbing</span>
+      <span class="chip" onclick="toggleChip(this,'aching')">Aching / dull</span>
+      <span class="chip" onclick="toggleChip(this,'shooting')">Shooting / electric</span>
+      <span class="chip" onclick="toggleChip(this,'pressure')">Pressure / squeezing</span>
+      <span class="chip" onclick="toggleChip(this,'constant')">Constant</span>
+      <span class="chip" onclick="toggleChip(this,'intermittent')">Comes and goes</span>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-primary btn-full" onclick="painNext(3)">Continue</button></div>`;
+  } else if (s === 3) {
+    html += `<div class="step-header"><div class="step-num">3</div><div class="step-title">Breakthrough pain?</div></div>
+    <div class="step-instruction">Has the pain spiked suddenly above the usual level in the last 24 hours?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="setPainField('breakthrough',true,this)">Yes — sudden spikes of pain</button>
+      <button class="option-btn" onclick="setPainField('breakthrough',false,this)">No — pain is steady</button>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-primary btn-full" id="pain-3-next" disabled onclick="painNext(4)">Continue</button></div>`;
+  } else if (s === 4) {
+    html += `<div class="step-header"><div class="step-num">4</div><div class="step-title">Medication taken today?</div></div>
+    <div class="step-instruction">Has the patient taken their prescribed pain medication today?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="setPainField('medTaken',true,this)">Yes — taken as prescribed</button>
+      <button class="option-btn" onclick="setPainField('medTaken',false,this)">No / not sure</button>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-primary btn-full" id="pain-4-next" disabled onclick="painNext(5)">See recommendations</button></div>`;
+  } else if (s === 5) {
+    html += renderPainResult();
+  }
+  html += `</div></div>`;
+  document.getElementById('assess-content').innerHTML = html;
+  if (s === 1) buildNRS();
+}
+
+function buildNRS() {
+  const row = document.getElementById('pain-nrs-btns');
+  if (!row) return;
+  row.innerHTML = '';
+  for (let i = 0; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'scale-btn';
+    btn.textContent = i;
+    btn.onclick = () => {
+      row.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel-green', 'sel-amber', 'sel-red'));
+      btn.classList.add(i <= 3 ? 'sel-green' : i <= 6 ? 'sel-amber' : 'sel-red');
+      assessState.painNRS = i;
+      assessState.painChars = [];
+      setTimeout(() => painNext(2), 280);
+    };
+    row.appendChild(btn);
+  }
+}
+
+function painNext(step) { assessState.step = step; renderPainModule(); }
+
+function setPainField(field, val, btn) {
+  assessState[field] = val;
+  btn.closest('.option-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const next = document.getElementById('pain-' + (assessState.step) + '-next');
+  if (next) next.disabled = false;
+}
+
+function toggleChip(el, val) {
+  el.classList.toggle('selected');
+  if (!assessState.painChars) assessState.painChars = [];
+  if (el.classList.contains('selected')) assessState.painChars.push(val);
+  else assessState.painChars = assessState.painChars.filter(v => v !== val);
+}
+
+function renderPainResult() {
+  const score = assessState.painNRS || 0;
+  const chars = assessState.painChars || [];
+  const bt = assessState.breakthrough;
+  const med = assessState.medTaken;
+  const isHigh = score >= 7;
+  const isMid = score >= 4 && score < 7;
+  const neuropathic = chars.includes('burning') || chars.includes('shooting');
+
+  let severity = isHigh ? 'high' : isMid ? 'moderate' : 'low';
+  let actions = [];
+  if (!med) actions.push('Confirm medication & timing');
+  if (bt) actions.push('Document breakthrough episodes');
+  if (neuropathic) actions.push('Flag neuropathic features for clinician');
+  actions.push('Record NRS score in log');
+
+  DB.addLog({
+    patientId: DB.getActiveId(),
+    module: 'Pain',
+    severity,
+    summary: `NRS ${score}/10${neuropathic ? ', possible neuropathic' : ''}${bt ? ', breakthrough reported' : ''}`,
+    actions
+  });
+
+  let html = `
+    <div class="step-header"><div class="step-num">✓</div><div class="step-title">Assessment complete</div></div>
+    <div class="card" style="margin-bottom:10px;border:none;padding:0">
+      <div class="summary-table">
+        <div class="summary-row"><span class="summary-key">Pain score</span><span class="summary-val"><span class="tag ${isHigh ? 'tag-red' : isMid ? 'tag-amber' : 'tag-green'}">${score}/10</span></span></div>
+        <div class="summary-row"><span class="summary-key">Character</span><span class="summary-val">${neuropathic ? '<span class="tag tag-blue">Possible neuropathic</span>' : 'Nociceptive / mixed'}</span></div>
+        <div class="summary-row"><span class="summary-key">Breakthrough</span><span class="summary-val">${bt ? 'Yes' : 'No'}</span></div>
+        <div class="summary-row"><span class="summary-key">Medication taken</span><span class="summary-val">${med ? 'Yes' : 'No / unsure'}</span></div>
+      </div>
+    </div>`;
+
+  if (isHigh) html += `<div class="escalate-box" style="margin-bottom:10px"><div class="escalate-title"><span class="escalate-badge">ESCALATE</span> Contact clinician now</div><div class="escalate-body">Pain score ≥7${!med ? ' with medication not taken' : ''}. Do not adjust opioid dose without clinical authorisation. Call supervisor or clinic line immediately.</div></div>`;
+
+  html += `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Actions for this visit</div>
+    <div class="action-list">${actions.map((a, i) => actionItemHTML('pa' + i, a, i === 0 && isHigh ? 'now' : i === 0 ? 'watch' : 'routine')).join('')}</div>`;
+
+  if (!isHigh) {
+    html += `<div style="margin-top:12px;font-size:13px;font-weight:600;margin-bottom:8px">WHO analgesic ladder guide</div>`;
+    if (isMid) html += `<div class="tip-box">Step 2 — Mild opioids: Codeine 30mg oral every 4–6h or tramadol 50mg (if available). Continue paracetamol 500–1000mg base. Reassess in 24–48h.</div>`;
+    else html += `<div class="tip-box">Step 1 — Non-opioid: Paracetamol 500–1000mg oral every 4–6h (max 4g/day). Add NSAID if no contraindications. Review at next visit.</div>`;
+  }
+  if (neuropathic) html += `<div class="tip-box" style="margin-top:8px">Neuropathic adjuvant (if prescribed): Amitriptyline 10–25mg at night. Gabapentin 100–300mg TDS. Requires clinical prescription — do not initiate independently.</div>`;
+
+  html += `<div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-full btn-primary" onclick="renderAssessHome()">← Back to assessments</button>
+    <button class="btn btn-full" onclick="showScreen('log')">View log</button>
+  </div>`;
+  return html;
+}
+
+function actionItemHTML(id, text, priority) {
+  const cls = { now: 'pb-now', watch: 'pb-watch', routine: 'pb-routine' };
+  const label = { now: 'Now', watch: 'Monitor', routine: 'Routine' };
+  return `<div class="action-item">
+    <div class="action-check" id="chk-${id}" onclick="toggleAct('${id}')"></div>
+    <div class="action-text" id="txt-${id}">${text}</div>
+    <span class="priority-badge ${cls[priority]}">${label[priority]}</span>
+  </div>`;
+}
+
+function toggleAct(id) {
+  const chk = document.getElementById('chk-' + id);
+  const txt = document.getElementById('txt-' + id);
+  chk.classList.toggle('checked');
+  chk.textContent = chk.classList.contains('checked') ? '✓' : '';
+  txt.classList.toggle('done');
+}
+
+// ──── WOUND ────
+function renderWoundModule() {
+  const s = assessState.step;
+  document.getElementById('assess-content').innerHTML = `
+    <div class="card">
+      <div class="progress-wrap"><button class="btn btn-sm" onclick="renderAssessHome()">← Back</button><div class="progress-bar"><div class="progress-fill" style="width:${s === 1 ? 50 : 100}%"></div></div><div class="progress-label">${s}/2</div></div>
+      <div class="divider">
+      ${s === 1 ? `
+        <div class="step-header"><div class="step-num">1</div><div class="step-title">Wound staging (NPUAP)</div></div>
+        <div class="step-instruction">Match the wound to the best description. Check the Knowledge Library for visual guides.</div>
+        <div class="option-list">
+          <button class="option-btn" onclick="selectWoundStage(1,this)"><strong>Stage I</strong> — Intact skin, non-blanchable redness. No open wound.</button>
+          <button class="option-btn" onclick="selectWoundStage(2,this)"><strong>Stage II</strong> — Partial thickness skin loss, shallow open wound, pink/red wound bed.</button>
+          <button class="option-btn" onclick="selectWoundStage(3,this)"><strong>Stage III</strong> — Full thickness skin loss, subcutaneous fat may be visible, no bone.</button>
+          <button class="option-btn" onclick="selectWoundStage(4,this)"><strong>Stage IV</strong> — Full thickness with exposed bone, tendon, or muscle.</button>
+          <button class="option-btn" onclick="selectWoundStage(9,this)"><strong>Unstageable</strong> — Base obscured by slough, eschar, or necrotic tissue.</button>
+        </div>
+      ` : renderWoundResult()}
+      </div>
+    </div>`;
+}
+
+function selectWoundStage(stage, btn) {
+  btn.closest('.option-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  assessState.woundStage = stage;
+  setTimeout(() => { assessState.step = 2; renderWoundModule(); }, 250);
+}
+
+function renderWoundResult() {
+  const s = assessState.woundStage;
+  const escalate = s >= 3 || s === 9;
+  const protocols = {
+    1: 'Keep area clean and dry. Relieve pressure every 2 hours — use pillows, foam wedges. No dressing needed. Inspect at every visit. Moisturise surrounding skin.',
+    2: 'Clean with normal saline or clean water. Apply hydrocolloid or foam dressing. Change every 3–5 days or when saturated. Reposition every 2 hours. Protect periwound skin with barrier cream.',
+    3: 'Irrigate gently with saline. Apply moist wound healing: alginate (heavy exudate) or foam dressing. Do not pack tightly. Refer to nurse within 48 hours. Reposition every 2h.',
+    4: 'Cover loosely with non-adherent dressing (e.g. Mepitel). Do not probe, irrigate under pressure, or debride without training. Refer immediately to clinical team.',
+    9: 'Do not remove eschar unless signs of infection present. Cover and protect. Dry eschar on heels — leave intact if no erythema. Refer for staging and debridement decisions.'
+  };
+  const severity = s >= 4 ? 'high' : s >= 3 ? 'moderate' : 'low';
+  const actions = [
+    'Clean wound as per protocol',
+    'Apply appropriate dressing',
+    'Document wound size, colour, exudate',
+    'Check for infection signs',
+    'Ensure pressure relief plan in place'
+  ];
+  if (escalate) actions.unshift('Escalate to nurse/clinician');
+
+  DB.addLog({
+    patientId: DB.getActiveId(),
+    module: 'Wound',
+    severity,
+    summary: `Stage ${s === 9 ? 'Unstageable' : s} pressure ulcer`,
+    actions
+  });
+
+  let html = `<div class="step-header"><div class="step-num">✓</div><div class="step-title">Assessment complete</div></div>`;
+  if (escalate) html += `<div class="escalate-box" style="margin-bottom:10px"><div class="escalate-title"><span class="escalate-badge">REFER</span> Clinician review required</div><div class="escalate-body">Stage ${s === 9 ? 'Unstageable' : s} wound requires specialist wound assessment. Do not perform debridement without clinical authorisation.</div></div>`;
+
+  html += `<div class="tip-box" style="margin-bottom:10px"><strong>Protocol:</strong> ${protocols[s]}</div>`;
+  html += `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Actions</div>
+    <div class="action-list">${actions.map((a, i) => actionItemHTML('wa' + i, a, i === 0 && escalate ? 'now' : 'routine')).join('')}</div>`;
+  html += `<div class="warn-box" style="margin-top:10px"><strong>Infection signs — escalate if present:</strong> spreading redness, increasing pain, warmth, pus or cloudy exudate, fever, foul odour, wound not healing.</div>`;
+  html += `<div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-full btn-primary" onclick="renderAssessHome()">← Back to assessments</button>
+    <button class="btn btn-full" onclick="showScreen('log')">View log</button>
+  </div>`;
+  return html;
+}
+
+// ──── BREATH ────
+function renderBreathModule() {
+  const s = assessState.step;
+  const total = 4;
+  const pct = Math.round(s / total * 100);
+  const mmrcOpts = [
+    { g: 0, text: 'Grade 0 — Breathless only with strenuous exercise' },
+    { g: 1, text: 'Grade 1 — Short of breath when hurrying on level or walking uphill' },
+    { g: 2, text: 'Grade 2 — Walks slower than peers, or stops on level at own pace' },
+    { g: 3, text: 'Grade 3 — Stops for breath after ~100m or after a few minutes on level' },
+    { g: 4, text: 'Grade 4 — Too breathless to leave house, or breathless when dressing' },
+  ];
+
+  let inner = '';
+  if (s === 1) {
+    inner = `<div class="step-header"><div class="step-num">1</div><div class="step-title">mMRC Breathlessness Grade</div></div>
+      <div class="step-instruction">Choose the statement that best describes the patient's breathlessness today.</div>
+      <div class="option-list">${mmrcOpts.map(o =>
+        `<button class="option-btn" onclick="setBreathMMRC(${o.g},this)">${o.text}</button>`
+      ).join('')}</div>`;
+  } else if (s === 2) {
+    inner = `<div class="step-header"><div class="step-num">2</div><div class="step-title">Onset pattern</div></div>
+      <div class="step-instruction">How did the current episode begin?</div>
+      <div class="option-list">
+        <button class="option-btn" onclick="setBreathField('onset','sudden',this)">Sudden — developed within minutes</button>
+        <button class="option-btn" onclick="setBreathField('onset','gradual',this)">Gradual — over several hours or days</button>
+        <button class="option-btn" onclick="setBreathField('onset','chronic',this)">Chronic — ongoing baseline, unchanged</button>
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-primary btn-full" id="breath-2-next" disabled onclick="breathNext(3)">Continue</button></div>`;
+  } else if (s === 3) {
+    inner = `<div class="step-header"><div class="step-num">3</div><div class="step-title">Red flag screen</div></div>
+      <div class="step-instruction">Is any of the following present right now? (select all)</div>
+      <div class="chips">
+        <span class="chip" onclick="toggleChip(this,'cyanosis')">Blue lips or fingernails</span>
+        <span class="chip" onclick="toggleChip(this,'cant-speak')">Cannot complete sentences</span>
+        <span class="chip" onclick="toggleChip(this,'chest-pain')">Chest pain present</span>
+        <span class="chip" onclick="toggleChip(this,'haemoptysis')">Coughing up blood</span>
+        <span class="chip" onclick="toggleChip(this,'none')">None of these</span>
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-primary btn-full" onclick="breathNext(4)">See recommendation</button></div>`;
+  } else {
+    inner = renderBreathResult();
+  }
+
+  document.getElementById('assess-content').innerHTML = `
+    <div class="card">
+      <div class="progress-wrap"><button class="btn btn-sm" onclick="renderAssessHome()">← Back</button>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">${s}/${total}</div>
+      </div><div class="divider">${inner}</div>
+    </div>`;
+}
+
+function setBreathMMRC(grade, btn) {
+  btn.closest('.option-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  assessState.breathMMRC = grade;
+  assessState.breathChars = [];
+  setTimeout(() => breathNext(2), 280);
+}
+
+function setBreathField(field, val, btn) {
+  assessState[field] = val;
+  btn.closest('.option-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const next = document.getElementById('breath-2-next');
+  if (next) next.disabled = false;
+}
+
+function breathNext(step) { assessState.step = step; renderBreathModule(); }
+
+function renderBreathResult() {
+  const grade = assessState.breathMMRC || 0;
+  const onset = assessState.onset || 'chronic';
+  const chars = assessState.breathChars || [];
+  const hasRedFlag = chars.some(c => c !== 'none');
+  const severe = grade >= 3 || (onset === 'sudden' && grade >= 2);
+
+  const severity = hasRedFlag || (severe && onset === 'sudden') ? 'high' : grade >= 3 ? 'moderate' : 'low';
+  const actions = ['Position patient upright (≥45°)', 'Direct fan toward face', 'Open windows / increase air movement', 'Slow pursed-lip breathing technique', 'Document mMRC grade in log'];
+  if (grade >= 2) actions.unshift('Check if low-dose oral morphine is prescribed for dyspnoea');
+  if (hasRedFlag) actions.unshift('Call emergency services / transport to facility NOW');
+
+  DB.addLog({
+    patientId: DB.getActiveId(),
+    module: 'Breathlessness',
+    severity,
+    summary: `mMRC Grade ${grade}, ${onset} onset${hasRedFlag ? ', RED FLAG present' : ''}`,
+    actions
+  });
+
+  let html = `<div class="step-header"><div class="step-num">✓</div><div class="step-title">Assessment complete</div></div>`;
+  if (hasRedFlag || (onset === 'sudden' && grade >= 3)) {
+    html += `<div class="escalate-box" style="margin-bottom:10px"><div class="escalate-title"><span class="escalate-badge">ESCALATE NOW</span> Emergency response needed</div><div class="escalate-body">Sit patient upright immediately. Fan face. Do not leave patient alone. Call emergency services or arrange urgent transport to facility.</div></div>`;
+  }
+  html += `<div class="summary-table card" style="margin-bottom:10px;padding:12px">
+    <div class="summary-row"><span class="summary-key">mMRC grade</span><span class="summary-val"><span class="tag ${grade >= 3 ? 'tag-red' : grade >= 2 ? 'tag-amber' : 'tag-green'}">Grade ${grade}</span></span></div>
+    <div class="summary-row"><span class="summary-key">Onset</span><span class="summary-val">${onset}</span></div>
+    <div class="summary-row"><span class="summary-key">Red flags</span><span class="summary-val">${hasRedFlag ? '<span class="tag tag-red">Present</span>' : '<span class="tag tag-green">None</span>'}</span></div>
+  </div>`;
+  html += `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Actions</div>
+    <div class="action-list">${actions.map((a, i) => actionItemHTML('ba' + i, a, i === 0 && (hasRedFlag || grade >= 3) ? 'now' : 'routine')).join('')}</div>`;
+  if (grade >= 2 && !hasRedFlag) html += `<div class="tip-box" style="margin-top:10px">Low-dose oral morphine (2–4mg every 4h) is evidence-based for breathlessness in palliative care. Only administer if already prescribed — do not initiate without clinical order.</div>`;
+  html += `<div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-full btn-primary" onclick="renderAssessHome()">← Back to assessments</button>
+    <button class="btn btn-full" onclick="showScreen('log')">View log</button>
+  </div>`;
+  return html;
+}
+
+// ──── FUNCTION ────
+function renderFunctionModule() {
+  const s = assessState.step;
+  const kpsOpts = [
+    { score: 100, text: 'Normal — no complaints, no evidence of disease' },
+    { score: 80, text: 'Normal activity with effort — some signs or symptoms of disease' },
+    { score: 60, text: 'Requires occasional assistance — cares for most personal needs' },
+    { score: 40, text: 'Disabled — requires special care and assistance throughout' },
+    { score: 20, text: 'Very sick — hospital admission and active supportive care necessary' },
+  ];
+
+  let inner = s === 1
+    ? `<div class="step-header"><div class="step-num">1</div><div class="step-title">Karnofsky Performance Status (KPS)</div></div>
+      <div class="step-instruction">Choose the statement that best describes the patient's ability to function today.</div>
+      <div class="option-list">${kpsOpts.map(o =>
+        `<button class="option-btn" onclick="setKPS(${o.score},this)"><strong>KPS ${o.score}</strong> — ${o.text.split(' — ')[1]}</button>`
+      ).join('')}</div>`
+    : renderFunctionResult();
+
+  document.getElementById('assess-content').innerHTML = `
+    <div class="card">
+      <div class="progress-wrap"><button class="btn btn-sm" onclick="renderAssessHome()">← Back</button>
+        <div class="progress-bar"><div class="progress-fill" style="width:${s === 1 ? 50 : 100}%"></div></div>
+        <div class="progress-label">${s}/2</div>
+      </div><div class="divider">${inner}</div>
+    </div>`;
+}
+
+function setKPS(score, btn) {
+  btn.closest('.option-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  assessState.kps = score;
+  setTimeout(() => { assessState.step = 2; renderFunctionModule(); }, 250);
+}
+
+function renderFunctionResult() {
+  const score = assessState.kps || 80;
+  const severity = score <= 40 ? 'high' : score <= 70 ? 'moderate' : 'low';
+  const prognosis = score <= 40 ? 'Weeks to months' : score <= 70 ? 'Months' : 'Months to years';
+  const actions = [];
+  if (score <= 40) { actions.push('Review goals of care with patient and family'); actions.push('Confirm advance care plan is documented'); actions.push('Alert clinical team to deterioration'); }
+  if (score <= 70) { actions.push('Complete home safety assessment'); actions.push('Assess need for equipment: commode, grab rails, bed railing'); actions.push('Caregiver support and education'); }
+  actions.push('Record KPS score and functional change notes');
+  actions.push('Reassess at next scheduled visit');
+
+  DB.addLog({ patientId: DB.getActiveId(), module: 'Function', severity, summary: `KPS ${score}/100`, actions });
+
+  let html = `<div class="step-header"><div class="step-num">✓</div><div class="step-title">Assessment complete</div></div>
+    <div class="card" style="margin-bottom:10px;padding:12px;border:none">
+      <div class="summary-table">
+        <div class="summary-row"><span class="summary-key">KPS score</span><span class="summary-val"><span class="tag ${score <= 40 ? 'tag-red' : score <= 70 ? 'tag-amber' : 'tag-green'}">${score}/100</span></span></div>
+        <div class="summary-row"><span class="summary-key">Prognosis estimate</span><span class="summary-val">${prognosis}</span></div>
+      </div>
+    </div>`;
+  if (score <= 40) html += `<div class="escalate-box" style="margin-bottom:10px"><div class="escalate-title"><span class="escalate-badge">FLAG</span> Goals of care conversation needed</div><div class="escalate-body">Significant functional decline. Discuss wishes, comfort priorities, and advance care plan with patient and family. Alert clinical supervisor.</div></div>`;
+  html += `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Actions</div>
+    <div class="action-list">${actions.map((a, i) => actionItemHTML('fa' + i, a, i < 2 && score <= 40 ? 'now' : i < 2 && score <= 70 ? 'watch' : 'routine')).join('')}</div>`;
+  const tip = score <= 40 ? 'Focus on comfort and dignity. Minimise procedures. Prioritise pain and symptom control. Ensure family understand what to expect.' :
+    score <= 70 ? 'Gentle range-of-motion exercises daily. Assisted ADLs as needed. Fall prevention is priority. Encourage social interaction and purposeful activity.' :
+    'Maintain activity: daily walks, light stretching, social visits, meaningful tasks. Encourage as much independence as possible.';
+  html += `<div class="tip-box" style="margin-top:10px">${tip}</div>`;
+  html += `<div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-full btn-primary" onclick="renderAssessHome()">← Back to assessments</button>
+    <button class="btn btn-full" onclick="showScreen('log')">View log</button>
+  </div>`;
+  return html;
+}
+
+// ═══════════════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════════════
+function renderLog() {
+  const pt = DB.getActivePatient();
+  document.getElementById('log-patient-header').innerHTML = pt ? patientHeaderHTML(pt) : noPatientHTML();
+  const logs = pt ? DB.getLogs().filter(l => l.patientId == pt.id) : [];
+  document.getElementById('log-entries').innerHTML = logs.length
+    ? logs.map(logEntryHTML).join('')
+    : `<div style="font-size:13px;color:var(--text3);padding:12px 0">No assessments logged for this patient yet.</div>`;
+}
+
+function clearLog() {
+  const pt = DB.getActivePatient();
+  if (!pt) return;
+  if (!confirm('Clear all visit logs for ' + pt.name + '?')) return;
+  const logs = DB.getLogs().filter(l => l.patientId != pt.id);
+  DB.saveLogs(logs);
+  renderLog();
+  toast('Log cleared');
+}
+
+// ═══════════════════════════════════════════════════
+// KNOWLEDGE LIBRARY
+// ═══════════════════════════════════════════════════
+const knowledge = [
+  {
+    id: 'wound-care',
+    label: 'Wound Care',
+    icon: '🩹',
+    bg: '#E6F1FB',
+    count: 5,
+    articles: [
+      {
+        title: 'How to clean and dress a Stage I–II wound',
+        steps: ['Wash hands thoroughly for 20 seconds with soap and water, or use alcohol gel.','Gather supplies: saline solution or clean boiled water, sterile gauze, dressing (hydrocolloid or foam), tape, gloves if available.','Remove old dressing slowly — dampen with saline if stuck to avoid damaging tissue.','Irrigate wound gently with saline using a syringe or pour slowly. Never scrub — use gentle dabbing only.','Pat surrounding skin dry with clean gauze. Apply thin layer of barrier cream to periwound skin.','Apply new dressing: hydrocolloid for shallow wounds with low exudate, foam for higher exudate.','Secure with medical tape. Record wound size (length × width), colour, and exudate amount in patient log.'],
+        warn: 'Never use hydrogen peroxide, iodine, or household disinfectants directly on the wound bed — these damage healing tissue.',
+        tip: 'Change dressing every 3–5 days or sooner if wet, soiled, or lifting. Always inspect surrounding skin for signs of spreading infection.'
+      },
+      {
+        title: 'Recognising wound infection — when to escalate',
+        steps: ['Check for increased redness or warmth spreading beyond wound edges (cellulitis).','Note change in exudate: green, yellow, or cloudy discharge — or foul smell.','Ask if pain has increased since last visit — worsening pain after initial improvement is a warning sign.','Check for systemic signs: fever, chills, confusion, or patient feeling "unwell."','Measure wound: failure to reduce in size after 2 weeks of correct care suggests infection or poor blood flow.'],
+        warn: 'Escalate immediately if: red streaking away from wound (spreading infection), black tissue (necrosis), or patient has fever + wound concerns simultaneously.',
+        tip: 'Take a photo each visit if phone is available — visual comparison over time is highly useful for the clinical team.'
+      },
+      {
+        title: 'Pressure ulcer prevention: repositioning and skin care',
+        steps: ['Turn and reposition immobile patients every 2 hours during the day and every 4 hours at night minimum.','Use foam wedges, pillows, or rolled towels to offload bony prominences: heels, sacrum, hips, elbows, back of head.','Keep skin clean and dry — moisture from incontinence or sweat significantly increases ulcer risk.','Apply barrier cream or simple moisturiser to dry or at-risk skin twice daily.','Check skin at every visit: inspect heels, sacrum, trochanters, spine, elbows, and back of head.','Encourage oral hydration and nutrition — malnutrition dramatically slows healing.'],
+        warn: 'Donut-shaped cushions are NOT recommended — they increase pressure at the ring edges and reduce blood flow.',
+        tip: 'A simple foam mattress topper can significantly reduce pressure compared to a standard mattress. Ask the family if one is available.'
+      },
+      {
+        title: 'Fungating wounds: odour and comfort management',
+        steps: ['Explain to patient and family that odour is a normal part of this wound type — it does not mean care is failing.','Clean gently with saline — avoid aggressive irrigating which may cause bleeding.','Apply non-adherent dressing (e.g. Mepitel, or petroleum gauze) to prevent painful removal.','For odour: activated charcoal dressings help. Metronidazole gel (if prescribed) applied to wound surface.','Ventilate the room well. Baking soda or coffee grounds in a dish near the room can help with ambient odour.','Cover wound with a thick outer absorbent layer to contain exudate and odour between changes.'],
+        warn: 'Bleeding is a serious risk with fungating wounds — never forcibly remove an adherent dressing. Soak off with saline.',
+        tip: 'Psychological distress around wound appearance and odour is significant. Normalise the experience for both patient and caregiver.'
+      },
+      {
+        title: 'Lymphoedema limb care at home',
+        steps: ['Keep the affected limb elevated above heart level when resting — use pillows propped under the leg or arm.','Apply simple compression bandaging if trained and supplies available — distal to proximal, avoiding tourniquet effect.','Perform daily gentle exercises: ankle pumps, wrist circles, or shoulder rolls to encourage lymph drainage.','Skin care: moisturise daily with unperfumed lotion — dry skin cracks and increases infection risk.','Advise patient to avoid tight clothing, jewellery, blood pressure cuffs on the affected limb.','Never use heat — warm baths, hot packs, or electric blankets can worsen swelling.'],
+        warn: 'Sudden increase in swelling, hardness, warmth, or red streaking — escalate as this may be lymphangitis or DVT.',
+        tip: 'Teach the caregiver simple lymphatic drainage massage: gentle, light strokes toward the lymph nodes. 10 minutes twice daily is beneficial.'
+      }
+    ]
+  },
+  {
+    id: 'dementia',
+    label: 'Dementia Care',
+    icon: '🧠',
+    bg: '#EEEDFE',
+    count: 4,
+    articles: [
+      {
+        title: 'Managing a dementia crisis episode',
+        steps: ['Stay calm — your tone and body language are more important than words. Speak slowly, gently, and at eye level.','Do not argue or try to correct the person — their reality is real to them. Validation is more effective than correction.','Reduce stimulation: turn off TV/radio, ask others to leave the room, dim bright lights.','Identify triggers: pain (check NRS), hunger, thirst, full bladder, unfamiliar people or environment, over-stimulation.','Use distraction: offer a familiar object, a drink, a gentle walk, or a simple familiar task.','Use simple yes/no questions rather than open-ended ones. "Are you cold?" not "What do you want?"','If safe to do so, gently redirect to a calm, familiar activity.'],
+        warn: 'Do not physically restrain unless there is immediate danger. Restraint almost always escalates distress. Call for support instead.',
+        tip: '"Sundowning" (late afternoon agitation) is very common. Prepare with a calming routine: gentle music, familiar snack, consistent presence before the usual agitation window.'
+      },
+      {
+        title: 'Communicating effectively with a dementia patient',
+        steps: ['Always identify yourself by name and explain why you are there, even if you visit regularly.','Use short, simple sentences — one instruction at a time. Pause after each statement.','Maintain eye contact and smile — emotional cues are preserved even when language is lost.','Avoid talking about the patient in third person in their presence.','Use their preferred name — ask the family how the patient likes to be addressed.','Touch can be calming: a gentle hand on the shoulder (with permission) helps ground the person.','Show objects rather than only describing them: hold up a cup of water rather than asking "are you thirsty?"'],
+        warn: 'Never argue, correct, or test memory. Saying "I already told you that" or "don\'t you remember?" causes distress with no benefit.',
+        tip: 'If the patient asks about a deceased relative ("where is my husband?"), do not repeat the loss — this causes fresh grief each time. Redirect with warmth: "He loved you very much. Would you like some tea?"'
+      },
+      {
+        title: 'Daily routine and structured activities for dementia',
+        steps: ['Keep daily routine as consistent as possible — same wake time, meals, medications, and visits reduce confusion.','Involve the patient in simple tasks: folding towels, sorting objects by colour, watering plants. Purpose matters.','Familiar music from the patient\'s youth is highly effective — even late-stage patients often respond to music.','Photo albums and life-review conversations reduce anxiety and support identity.','Short gentle walks or sitting outside for 10–15 minutes improve mood and reduce restlessness.','Avoid activities that highlight failure — choose tasks with no wrong answers.'],
+        warn: 'Overstimulation is as harmful as understimulation. Limit visitors during high-anxiety periods and avoid multiple activities simultaneously.',
+        tip: 'Create a simple daily schedule card in large print and hang it in a visible place — this gives the patient a sense of control and reduces repetitive questioning.'
+      },
+      {
+        title: 'Supporting the family caregiver',
+        steps: ['Acknowledge caregiver fatigue openly — caring for a dementia patient is exhausting and grief-laden.','Educate on what is disease behaviour vs personal rejection: aggression and not recognising family is neurological, not volitional.','Teach specific skills: validation responses, redirection, distraction techniques.','Encourage respite: even 2 hours per week away from the caregiving role prevents burnout.','Discuss safety: door locks, stove knobs removal, dangerous items secured — home dementia-proofing.','Identify community or family network members who can share the load.'],
+        warn: 'Caregiver burnout significantly increases patient risk. A distressed, exhausted caregiver cannot provide safe care. Their wellbeing is a clinical priority.',
+        tip: 'Normalise the grief caregivers feel: "You can love someone deeply and still find this incredibly hard." Empathy and practical skill-building are both essential.'
+      }
+    ]
+  },
+  {
+    id: 'activities',
+    label: 'Geriatric Activities',
+    icon: '🌿',
+    bg: '#EAF3DE',
+    count: 4,
+    articles: [
+      {
+        title: 'Engagement activities for low-mobility patients',
+        steps: ['Chair-based gentle movement: shoulder rolls, ankle circles, arm raises, neck stretches — 5–10 min twice daily.','Cognitive stimulation: simple puzzles, word games, card sorting, large-print books, or reminiscence with family photos.','Life-story conversations: ask about their childhood, work, family, cooking, or traditions — this is therapeutic for dignity and identity.','Sensory activities: handling textured objects, listening to music, gentle hand massage, smelling familiar spices.','Creative expression: drawing, colouring, simple crafts — outcome doesn\'t matter, process does.','Oral reading: CHW or family reads aloud from a book, newspaper, or religious text.'],
+        warn: 'Never force engagement. If the patient is tired or resistant, honour that — a gentle attempt is enough. Never create pressure around performance.',
+        tip: 'Brief, frequent activities (15–20 min, 2–3x daily) are far more beneficial than long exhausting sessions. Watch for fatigue cues.'
+      },
+      {
+        title: 'Social connection and mental wellbeing',
+        steps: ['Schedule consistent friendly visits — predictable human contact is psychologically vital.','Facilitate video or phone calls with family members who live far away.','Encourage community connection: a neighbour visiting, a religious leader\'s visit, local community news.','Oral history and storytelling: ask the patient to teach the CHW something — a recipe, a proverb, a tradition.','Purpose-driven activity: "can you help me sort these buttons by colour?" gives a sense of contribution.','Encourage the patient to express feelings — active listening without judgment is therapeutic.'],
+        warn: 'Social isolation dramatically increases depression, cognitive decline, and pain perception. Connection is a clinical intervention, not a luxury.',
+        tip: 'Even a 10-minute "presence visit" — sitting quietly with the patient, holding a hand — has documented benefit in reducing anxiety and loneliness.'
+      },
+      {
+        title: 'Nutrition and hydration engagement',
+        steps: ['Offer small, frequent meals rather than three large ones — appetite in elderly and palliative patients is often poor.','Texture modification: soft, mashed, or pureed foods reduce choking risk for those with swallowing difficulty.','Favourite or culturally meaningful foods improve intake significantly — ask family what the patient loves.','Hydration: offer sips frequently rather than large glasses. Thick fluids may be needed if swallowing is impaired.','Eat together when possible — social eating increases caloric intake in isolated elders.','Keep mealtimes calm and unhurried. No screens, no rushing, no forced feeding.'],
+        warn: 'Forced feeding increases aspiration risk significantly. If the patient consistently refuses food, escalate — this may indicate a swallowing problem, depression, or the body naturally reducing intake near end of life.',
+        tip: 'Small high-calorie additions to existing foods (oil, groundnuts, egg, banana) are easier to accept than new foods or supplements.'
+      },
+      {
+        title: 'Cognitive stimulation activities',
+        steps: ['Reminiscence therapy: bring in objects from the patient\'s past (tools, fabric, spices) and ask them to share memories.','Category naming games: "name as many animals as you can" — done gently, not as a test.','Simple counting or sorting tasks: sorting coins, buttons, coloured objects — engaging without being stressful.','News and current events: read headlines and ask opinion — maintains connection to the world.','Religious or cultural practices: prayers, songs, readings — deeply soothing and identity-affirming.','Gentle quizzes using topics the patient knows: family names, local places, traditional knowledge.'],
+        warn: 'Cognitive activities should feel like engagement, not examination. Stop immediately if the patient becomes frustrated or distressed.',
+        tip: 'Research shows that regular cognitive stimulation can slow the rate of cognitive decline in mild-moderate dementia. Consistency is more important than intensity.'
+      }
+    ]
+  },
+  {
+    id: 'physio',
+    label: 'Physiotherapy',
+    icon: '🏃',
+    bg: '#FAEEDA',
+    count: 5,
+    articles: [
+      {
+        title: 'Bed-based exercises for immobile patients',
+        steps: ['Ankle pumps: lie flat, flex and point the foot briskly 15–20 times each foot. Prevents DVT and maintains calf strength.','Knee bends (heel slides): lying flat, slide heel toward buttocks, hold 3 seconds, slide back. 10 reps each leg.','Quad sets: lying flat, tighten thigh muscle pressing back of knee into bed. Hold 5 seconds. 10 reps each.','Hip abduction: lying flat, slide leg sideways on the bed, return. 10 reps each. (Skip if hip fracture or surgery)','Arm circles: seated at edge of bed, circle arms forward and backward, 10 each direction.','Shoulder blade squeezes: seated or lying, pull shoulder blades together, hold 5 seconds, 10 reps.'],
+        warn: 'Stop immediately if the patient reports sharp joint pain, chest pain, dizziness, or breathlessness during exercise. Mild muscle fatigue is normal — pain is not.',
+        tip: 'Perform exercises twice daily. Combine with the repositioning routine to save time and improve adherence. 15 minutes is enough.'
+      },
+      {
+        title: 'Chair exercises for low-mobility patients',
+        steps: ['Seated marching: sitting upright, lift knees alternately as if marching. 20 lifts total. Improves hip and core strength.','Seated toe taps: tap toes on the floor alternately, 20 taps. Simple and effective for leg circulation.','Seated calf raises: feet flat on floor, raise heels as high as possible, lower. 15 reps. Strengthens calves and helps circulation.','Seated forward reach: sitting tall, reach both hands forward toward knees. 10 reps. Trunk and core activation.','Seated overhead reach: reach both arms overhead, hold 3 seconds, lower. 10 reps.','Seated neck stretch: gently tilt ear to shoulder, hold 15 seconds each side. Do not rotate forcibly.'],
+        warn: 'Ensure the chair is stable and not on wheels. Have someone stand nearby for support during the first session.',
+        tip: 'Use a kitchen chair with armrests for safety. The patient can hold the armrests during exercises until they build confidence.'
+      },
+      {
+        title: 'Standing balance and fall prevention exercises',
+        steps: ['Always have the patient near a wall or stable chair for support initially.','Single leg stand: hold chair back, stand on one leg for 5–10 seconds, alternate. Build to 30 seconds.','Heel-to-toe walking: walk in a straight line placing heel directly in front of toes. 10 steps. Challenges balance.','Side steps: stand with feet together, step sideways 5 steps left and right. Strengthens hip abductors.','Sit-to-stand: from seated, stand up without using hands if possible. 5–10 reps. Best fall prevention exercise.','Calf raises standing: hold wall, rise onto toes, lower slowly. 15 reps.'],
+        warn: 'These exercises are for patients who can safely weight-bear. Check with clinical team before starting for post-fracture, post-surgery, or severely weak patients.',
+        tip: 'The sit-to-stand exercise is the single most effective fall prevention intervention in the elderly. Even 5 reps daily produces measurable leg strength gains within weeks.'
+      },
+      {
+        title: 'Range of motion exercises for stroke or paralysis',
+        steps: ['Passive range of motion (CHW assists): support affected limb, move through full range slowly. 5–10 reps per joint, twice daily.','Shoulder: gently lift arm forward (0–90°), sideways (0–90°), and rotate. No forcing. Stop at resistance.','Elbow: bend and straighten fully. Rotate wrist palms up/palms down.','Hip and knee: lying on back, bend knee to chest and straighten. Rotate hip inward and outward gently.','Ankle: circle both directions, flex and point. Critical for preventing foot drop and DVT.','Active-assisted: encourage patient to try to move while you gently support and guide.'],
+        warn: 'Spasticity (increased muscle tone) is common post-stroke. Never force a spastic limb — this increases spasticity and can cause micro-tears.',
+        tip: 'Warm up the limb with gentle massage before range-of-motion exercises. A warm towel on the limb for 5 minutes beforehand reduces tone significantly.'
+      },
+      {
+        title: 'Breathing exercises and respiratory physiotherapy',
+        steps: ['Diaphragmatic breathing: hand on belly, breathe in slowly through nose so belly rises (not chest). Breathe out slowly through pursed lips. 5–10 breaths, 3x daily.','Pursed lip breathing: inhale through nose for 2 counts, exhale through pursed lips for 4 counts. Slows breathing and reduces panic.','Huffing (active cycle of breathing): take medium breath, hold, then force out as a "huff" not a cough. 3 huffs, then rest. Clears secretions.','Incentive spirometry (if device available): slow maximal inhalation, holding breath 5 seconds.','Positioning for drainage: if secretions are a problem, tilt slightly head-down on one side after confirming with clinician.','Upper body exercises improve respiratory muscle strength: arm raises, shoulder rolls while breathing deeply.'],
+        warn: 'If patient becomes breathless, panicked, or SpO2 drops during exercises, stop immediately. Do not push through acute respiratory distress.',
+        tip: 'Teach the pursed lip breathing technique to the patient and caregiver as an emergency self-management tool for breathlessness episodes.'
+      }
+    ]
+  }
+];
+
+function renderKnowledgeHome() {
+  document.getElementById('know-detail').style.display = 'none';
+  document.getElementById('know-home').style.display = 'flex';
+  document.getElementById('know-home').innerHTML = `
+    <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Select a topic to learn clinical protocols and care techniques.</div>
+    <div class="grid-2">
+      ${knowledge.map(cat => `
+        <div class="know-category" onclick="showKnowCategory('${cat.id}')">
+          <div class="know-icon" style="background:${cat.bg}">${cat.icon}</div>
+          <div>
+            <div class="know-label">${cat.label}</div>
+            <div class="know-count">${cat.count} guides</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function showKnowCategory(id) {
+  const cat = knowledge.find(c => c.id === id);
+  if (!cat) return;
+  document.getElementById('know-home').style.display = 'none';
+  const det = document.getElementById('know-detail');
+  det.style.display = 'block';
+  det.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="btn btn-sm" onclick="renderKnowledgeHome()">← All topics</button>
+      <div style="font-size:15px;font-weight:600">${cat.icon} ${cat.label}</div>
+    </div>
+    ${cat.articles.map((art, ai) => `
+      <div class="know-article">
+        <div class="know-article-header" onclick="toggleArticle('art-${id}-${ai}')">
+          <div class="know-article-title">${art.title}</div>
+          <span style="font-size:12px;color:var(--text3)" id="art-${id}-${ai}-arrow">▼</span>
+        </div>
+        <div class="know-article-body" id="art-${id}-${ai}">
+          ${art.steps.map((step, si) => `<div class="know-step"><div class="know-step-num">${si + 1}</div><div class="know-step-text">${step}</div></div>`).join('')}
+          ${art.warn ? `<div class="warn-box"><strong>⚠ Warning:</strong> ${art.warn}</div>` : ''}
+          ${art.tip ? `<div class="tip-box"><strong>Tip:</strong> ${art.tip}</div>` : ''}
+        </div>
+      </div>`).join('')}`;
+}
+
+function toggleArticle(id) {
+  const body = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  body.classList.toggle('open');
+  if (arrow) arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+// ═══════════════════════════════════════════════════
+// AI GUIDE
+// ═══════════════════════════════════════════════════
+const aiQuickPrompts = [
+  'WHO analgesic ladder for home palliative pain',
+  'Morphine dosing for breathlessness',
+  'Signs a wound needs urgent escalation',
+  'Dementia agitation de-escalation steps',
+  'Fall prevention exercises for frail elderly',
+  'Nutrition tips for end-of-life patients',
+];
+
+function renderAI() {
+  document.getElementById('ai-quick-chips').innerHTML = aiQuickPrompts.map(p =>
+    `<span class="chip" onclick="sendAIPrompt('${p}')">${p}</span>`
+  ).join('');
+  if (!document.getElementById('ai-messages').children.length) {
+    addAIMessage('bot', 'Hello! I\'m your clinical guidance assistant. I can help with protocols, medication guidance, escalation decisions, and care planning. What do you need help with today?');
+  }
+}
+
+function addAIMessage(type, text) {
+  const msgs = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = `ai-msg ai-msg-${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function sendAIPrompt(prompt) {
+  document.getElementById('ai-input').value = prompt;
+  await sendAI();
+}
+
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addAIMessage('user', text);
+
+  const pt = DB.getActivePatient();
+  const thinking = addAIMessage('thinking', 'Thinking...');
+
+  const systemPrompt = `You are a clinical guidance assistant for community health workers (CHWs) delivering palliative and rehabilitative care in low-resource settings. 
+${pt ? `Current patient: ${pt.name}, ${pt.age} years old, diagnosis: ${pt.dx}, care type: ${pt.care}.` : ''}
+You provide practical, protocol-based guidance that non-physician CHWs can safely act on. Be specific, actionable, and clear about escalation thresholds.
+Always indicate when a situation requires clinical escalation. Format answers clearly — use numbered steps when giving procedures. Keep responses concise but complete. Avoid jargon where possible.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await response.json();
+    thinking.remove();
+    const reply = data.content?.map(c => c.text || '').join('\n') || 'Unable to get a response. Please check your connection.';
+    addAIMessage('bot', reply);
+  } catch (e) {
+    thinking.remove();
+    addAIMessage('bot', 'Network error — unable to reach AI. The rest of CareGuide works offline. Try again when connected.');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// PATIENTS
+// ═══════════════════════════════════════════════════
+function renderPatients() {
+  const pts = DB.getPatients();
+  const activeId = DB.getActiveId();
+  document.getElementById('patient-roster').innerHTML = pts.length
+    ? pts.map(pt => {
+        const initials = pt.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        const isActive = pt.id == activeId;
+        const logCount = DB.getLogs().filter(l => l.patientId == pt.id).length;
+        return `<div class="patient-list-item ${isActive ? 'active-patient' : ''}" onclick="setActivePatient(${pt.id})">
+          <div class="patient-avatar" style="${isActive ? 'background:var(--green);color:#fff' : ''}">${initials}</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600">${pt.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${pt.age} yrs · ${pt.dx || '—'} · ${logCount} visit logs</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${isActive ? '<span class="tag tag-green">Active</span>' : ''}
+            <button class="btn btn-sm" onclick="event.stopPropagation();openEditPatientModal(${pt.id})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deletePatient(${pt.id})">✕</button>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div style="font-size:13px;color:var(--text3);padding:12px 0">No patients yet. Add your first patient above.</div>`;
+}
+
+function setActivePatient(id) {
+  DB.setActiveId(id);
+  renderPatients();
+  toast('Patient switched');
+}
+
+let editingPatientId = null;
+
+function openNewPatientModal() {
+  editingPatientId = null;
+  document.getElementById('patient-modal-title').textContent = 'Add patient';
+  ['pt-name', 'pt-age', 'pt-dx', 'pt-address', 'pt-carer', 'pt-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pt-care').value = 'palliative';
+  document.getElementById('patient-modal').classList.add('open');
+}
+
+function openEditPatientModal(id) {
+  const pts = DB.getPatients();
+  const pt = id ? pts.find(p => p.id == id) : DB.getActivePatient();
+  if (!pt) return;
+  editingPatientId = pt.id;
+  document.getElementById('patient-modal-title').textContent = 'Edit patient';
+  document.getElementById('pt-name').value = pt.name || '';
+  document.getElementById('pt-age').value = pt.age || '';
+  document.getElementById('pt-dx').value = pt.dx || '';
+  document.getElementById('pt-care').value = pt.care || 'palliative';
+  document.getElementById('pt-address').value = pt.address || '';
+  document.getElementById('pt-carer').value = pt.carer || '';
+  document.getElementById('pt-notes').value = pt.notes || '';
+  document.getElementById('patient-modal').classList.add('open');
+}
+
+function savePatient() {
+  const name = document.getElementById('pt-name').value.trim();
+  const age = parseInt(document.getElementById('pt-age').value);
+  if (!name) { toast('Name is required'); return; }
+  const data = {
+    name,
+    age: isNaN(age) ? '' : age,
+    dx: document.getElementById('pt-dx').value.trim(),
+    care: document.getElementById('pt-care').value,
+    address: document.getElementById('pt-address').value.trim(),
+    carer: document.getElementById('pt-carer').value.trim(),
+    notes: document.getElementById('pt-notes').value.trim(),
+  };
+  let pts = DB.getPatients();
+  if (editingPatientId) {
+    pts = pts.map(p => p.id == editingPatientId ? { ...p, ...data } : p);
+    DB.savePatients(pts);
+    toast('Patient updated');
+  } else {
+    const newPt = { id: Date.now(), visitCount: 0, ...data };
+    pts.push(newPt);
+    DB.savePatients(pts);
+    DB.setActiveId(newPt.id);
+    toast('Patient added');
+  }
+  closeModal('patient-modal');
+  if (document.getElementById('screen-patients').classList.contains('active')) renderPatients();
+  if (document.getElementById('screen-dashboard').classList.contains('active')) renderDashboard();
+}
+
+function deletePatient(id) {
+  if (!confirm('Delete this patient and all their logs?')) return;
+  let pts = DB.getPatients().filter(p => p.id != id);
+  DB.savePatients(pts);
+  const logs = DB.getLogs().filter(l => l.patientId != id);
+  DB.saveLogs(logs);
+  if (DB.getActiveId() == id) DB.setActiveId(pts.length ? pts[0].id : null);
+  renderPatients();
+  toast('Patient deleted');
+}
+
+// ═══════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+renderDashboard();
+</script>
+</body>
+</html>
